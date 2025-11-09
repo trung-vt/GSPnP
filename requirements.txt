@@ -2,7 +2,7 @@ hdf5storage==0.1.19
 matplotlib==3.7.1
 natsort==8.4.0
 numpy
-opencv_python==4.8.0.74
+opencv_python
 pytorch_lightning==2.0.4
 scipy
 torch==2.0.1
