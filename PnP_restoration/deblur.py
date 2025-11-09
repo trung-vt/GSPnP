@@ -19,6 +19,8 @@ def deblur():
     parser = PnP_restoration.add_specific_args(parser)
     hparams = parser.parse_args()
 
+    print(f"Step size: {hparams.stepsize}, Lamb: {hparams.lamb}")
+
     # Deblurring specific hyperparameters
 
     hparams.degradation_mode = 'deblurring'
@@ -121,6 +123,9 @@ def deblur():
             if hparams.extract_images:
                 # Save images
                 save_im_path = os.path.join(exp_out_path, 'images')
+                if not os.path.exists(save_im_path):
+                    os.mkdir(save_im_path)
+                save_im_path = os.path.join(save_im_path, 'kernel_index_' + str(k_index))
                 if not os.path.exists(save_im_path):
                     os.mkdir(save_im_path)
                 imsave(os.path.join(save_im_path, 'img_'+str(i)+'_input.png'), input_im_uint)

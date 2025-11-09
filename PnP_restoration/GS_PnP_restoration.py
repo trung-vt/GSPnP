@@ -1,3 +1,4 @@
+from argparse import Namespace
 import os
 import cv2
 import numpy as np
@@ -9,10 +10,12 @@ from utils.utils_restoration import rgb2y, psnr, array2tensor, tensor2array
 import sys
 from matplotlib.ticker import MaxNLocator
 
+from GS_denoising.lightning_GSDRUNet import GradMatch
+
 
 class PnP_restoration():
 
-    def __init__(self, hparams):
+    def __init__(self, hparams: Namespace):
 
         self.hparams = hparams
         self.device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
@@ -23,7 +26,6 @@ class PnP_restoration():
         Initialize the denoiser model with the given pretrained ckpt
         '''
         sys.path.append('../GS_denoising/')
-        from lightning_GSDRUNet import GradMatch
         parser2 = ArgumentParser(prog='utils_restoration.py')
         parser2 = GradMatch.add_model_specific_args(parser2)
         parser2 = GradMatch.add_optim_specific_args(parser2)
@@ -37,7 +39,7 @@ class PnP_restoration():
             v.requires_grad = False
         self.denoiser_model = self.denoiser_model.to(self.device)
 
-    def denoise(self, x, sigma, weight=1.):
+    def denoise(self, x: torch.Tensor, sigma, weight=1.):
         if self.hparams.rescale_for_denoising:
             mintmp = x.min()
             maxtmp = x.max()

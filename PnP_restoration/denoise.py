@@ -1,6 +1,7 @@
 import os
 import numpy as np
 from argparse import ArgumentParser
+import cv2
 
 from GS_PnP_restoration import PnP_restoration
 from utils.utils_restoration import single2uint, crop_center, imread_uint, imsave
@@ -14,6 +15,8 @@ def denoise():
     parser.add_argument('--image_path', type=str)
     parser = PnP_restoration.add_specific_args(parser)
     hparams = parser.parse_args()
+    
+    print(f"Step size: {hparams.stepsize}, Lamb: {hparams.lamb}")
 
     # Denoising specific hyperparameters
     hparams.degradation_mode = 'denoising'
@@ -34,12 +37,13 @@ def denoise():
         den_out_path = 'denoise'
         if not os.path.exists(den_out_path):
             os.mkdir(den_out_path)
-        den_out_path = os.path.join('denoise', hparams.denoiser_name)
-        if not os.path.exists(den_out_path):
-            os.mkdir(den_out_path)
-        exp_out_path = os.path.join(den_out_path, hparams.PnP_algo)
-        if not os.path.exists(exp_out_path):
-            os.mkdir(exp_out_path)
+        exp_out_path = den_out_path
+        # den_out_path = os.path.join('denoise', hparams.denoiser_name)
+        # if not os.path.exists(den_out_path):
+        #     os.mkdir(den_out_path)
+        # exp_out_path = os.path.join(den_out_path, hparams.PnP_algo)
+        # if not os.path.exists(exp_out_path):
+        #     os.mkdir(exp_out_path)
         exp_out_path = os.path.join(exp_out_path, hparams.dataset_name)
         if not os.path.exists(exp_out_path):
             os.mkdir(exp_out_path)
@@ -58,6 +62,9 @@ def denoise():
         # load image
         input_im_uint = imread_uint(input_paths[i])
         input_im = np.float32(input_im_uint / 255.)
+        if hparams.grayscale:
+            input_im = cv2.cvtColor(input_im, cv2.COLOR_BGR2GRAY)
+            input_im = np.expand_dims(input_im, axis=2)
         # Degrade image
         np.random.seed(seed=0)
         noise = np.random.normal(0, hparams.noise_level_img / 255., input_im.shape)
@@ -75,6 +82,11 @@ def denoise():
         if hparams.extract_images:
             # Save images
             save_im_path = os.path.join(exp_out_path, 'images')
+            if not os.path.exists(save_im_path):
+                os.mkdir(save_im_path)
+            save_im_path = os.path.join(
+                save_im_path, 'noise_level_' + str(hparams.noise_level_img)
+            )
             if not os.path.exists(save_im_path):
                 os.mkdir(save_im_path)
             imsave(os.path.join(save_im_path, 'img_' + str(i) + '_input.png'), input_im_uint)
